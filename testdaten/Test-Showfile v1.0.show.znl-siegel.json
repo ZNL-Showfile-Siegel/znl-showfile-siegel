@@ -1,0 +1,35 @@
+{
+  "schema": "znl-showfile-siegel/0.1",
+  "werk_id": "0d0477c5-5a92-4606-809f-27579d3a49bc",
+  "version": 1,
+  "datei": {
+    "name": "Test-Showfile v1.0.show",
+    "groesse": 22,
+    "sha256": "a56ce6a1530e4ddefc3e6a9ddb12126dd38f254964eeea48c3f73ea3b5ab9ded"
+  },
+  "erklaerung": "Die Angaben in diesem Siegel beziehen sich auf das Showfile und auf die darin festgehaltene Lichtgestaltung.",
+  "urheber": "JoJo Tillmann",
+  "rechteinhaber": "JoJo Tillmann",
+  "namensnennung": "",
+  "nutzungsrechte": "",
+  "produktion": "",
+  "pult": "",
+  "ai_use": {
+    "generatives_training": "nicht_erlaubt",
+    "sonstiges_training": "nicht_erlaubt",
+    "ki_als_vorlage": "nicht_erlaubt",
+    "data_mining": "erlaubt",
+    "hersteller_dienste": "nicht_erlaubt",
+    "nichtkommerzielle_forschung": "nicht_erlaubt",
+    "hinweis": ""
+  },
+  "vorversion": null,
+  "erstellt": "2026-12-19T12:24:18.510Z",
+  "zeitquelle": "lokale Uhr (kein unabhängiger Zeitstempel)",
+  "software": "ZNL-Showfile-Siegel Alpha 0.1",
+  "signatur": {
+    "alg": "Ed25519",
+    "public_key": "RIjghMzDAckkbMMKP137QYzkyX7YCiVvctLwMXVxO6I",
+    "wert": "x3fbfmm_a3Vg0FkBDpAxLHprEmblrPeiznyvqO_WPsqZDO5S9d2p_SM1Ov8Hxgq6J2fIscQLFeQfm0gHMYZwCw"
+  }
+}
