@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.0-alpha – 2026-12-19
+- Überarbeitetes Erscheinungsbild in den ZNL-Farben: Siegel-Emblem, klarere Karten, Reiter und Ablageflächen
+- Funktionen unverändert
+
 ## v0.3.0-alpha – 2026-12-19
 - Links zu den ZNL-Seiten: Initiative, Funktionsweise, Licht als Werk, Essay, English
 - Hinweis nach dem Siegeln und nach dem Prüfen mit weiterführendem Link

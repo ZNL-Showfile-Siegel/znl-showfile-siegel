@@ -1,4 +1,4 @@
-# ZNL-Showfile-Siegel – Alpha 0.3
+# ZNL-Showfile-Siegel – Alpha 0.4
 
 **Prototyp des ZentrumNeueLichtkultur (ZNL). Kein fertiges Produkt.**
 

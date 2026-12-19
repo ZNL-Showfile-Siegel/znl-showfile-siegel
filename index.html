@@ -3,56 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZNL-Showfile-Siegel (Alpha 0.3)</title>
+<title>ZNL-Showfile-Siegel (Alpha 0.4)</title>
 <style>
-  :root { --pink:#E74D76; --ink:#1d1d1f; --muted:#6b6b70; --line:#dcdce0; --bg:#fafafa; --ok:#1f7a4d; --warn:#a15c00; --err:#b3261e; }
+  :root { --pink:#E74D76; --pink-d:#c93b62; --pink-l:#fdeef2; --ink:#1f1d24; --muted:#6c6875; --line:#e4e2e8; --bg:#f6f5f8; --card:#ffffff; --ok:#1e7a4f; --warn:#9a5b00; --err:#b3261e; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:"Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); line-height:1.45; }
-  header { background:#fff; border-bottom:3px solid var(--pink); padding:18px 24px; }
-  header h1 { margin:0; font-size:1.35rem; color:var(--pink); }
-  header p { margin:4px 0 0; color:var(--muted); font-size:.9rem; }
-  .alpha { display:inline-block; background:var(--pink); color:#fff; font-size:.7rem; padding:2px 7px; border-radius:3px; vertical-align:middle; margin-left:6px; letter-spacing:.04em; }
-  main { max-width:880px; margin:0 auto; padding:20px 24px 60px; }
-  nav { display:flex; gap:8px; margin-bottom:18px; }
-  nav button { flex:1; padding:12px; font-size:1rem; border:1px solid var(--line); background:#fff; cursor:pointer; border-radius:6px; }
-  nav button.active { border-color:var(--pink); color:var(--pink); font-weight:600; box-shadow:inset 0 -3px 0 var(--pink); }
+  body { margin:0; font-family:"Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }
+  a { color:var(--pink-d); }
+  /* Kopf */
+  header { background:var(--card); border-top:6px solid var(--pink); border-bottom:1px solid var(--line); }
+  .head { max-width:880px; margin:0 auto; padding:22px 24px; display:flex; align-items:center; gap:18px; }
+  .emblem { flex:none; width:64px; height:64px; }
+  header h1 { margin:0; font-size:1.6rem; font-weight:700; letter-spacing:-.005em; }
+  header h1 .znl { color:var(--pink); }
+  header p { margin:4px 0 0; color:var(--muted); font-size:.92rem; }
+  header p a { color:var(--muted); }
+  .alpha { display:inline-block; border:1px solid var(--pink); color:var(--pink); font-size:.66rem; font-weight:700; padding:2px 8px; border-radius:20px; vertical-align:middle; margin-left:8px; letter-spacing:.08em; }
+  main { max-width:880px; margin:0 auto; padding:24px 24px 56px; }
+  /* Reiter */
+  nav { display:flex; gap:4px; margin-bottom:12px; background:var(--card); padding:4px; border-radius:10px; border:1px solid var(--line); }
+  nav button { flex:1; padding:10px; font-size:.98rem; border:0; background:transparent; color:var(--muted); cursor:pointer; border-radius:7px; font-family:inherit; }
+  nav button:hover { color:var(--ink); background:var(--bg); }
+  nav button.active { background:var(--pink); color:#fff; font-weight:600; }
+  .links { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:.85rem; margin:0 0 22px; padding:0 4px; }
+  .links a { color:var(--muted); text-decoration:none; border-bottom:1px solid transparent; }
+  .links a:hover { color:var(--pink-d); border-bottom-color:var(--pink); }
   section { display:none; } section.active { display:block; }
-  fieldset { border:1px solid var(--line); border-radius:6px; background:#fff; margin:0 0 16px; padding:14px 16px; }
-  legend { font-weight:600; padding:0 6px; }
-  label { display:block; font-size:.88rem; margin:10px 0 4px; color:var(--muted); }
-  input[type=text], textarea, select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:4px; font:inherit; background:#fff; }
-  textarea { min-height:64px; resize:vertical; }
-  .drop { border:2px dashed var(--line); border-radius:6px; padding:18px; text-align:center; color:var(--muted); cursor:pointer; background:#fff; }
-  .drop.has { border-color:var(--pink); color:var(--ink); border-style:solid; }
+  /* Karten */
+  fieldset { border:1px solid var(--line); border-radius:12px; background:var(--card); margin:0 0 14px; padding:16px 20px 20px; box-shadow:0 1px 2px rgba(20,16,30,.04); }
+  legend { font-weight:600; padding:0 6px; font-size:1rem; }
+  label { display:block; font-size:.84rem; margin:12px 0 5px; color:var(--muted); }
+  input[type=text], textarea, select { width:100%; padding:9px 11px; border:1px solid #d6d3dc; border-radius:7px; font:inherit; background:#fff; color:var(--ink); }
+  input[type=text]:focus, textarea:focus, select:focus { outline:none; border-color:var(--pink); box-shadow:0 0 0 3px var(--pink-l); }
+  textarea { min-height:70px; resize:vertical; }
+  .drop { display:block; border:1.5px dashed #cbc7d2; border-radius:10px; padding:22px 18px; text-align:center; color:var(--muted); cursor:pointer; background:#fbfafc; }
+  .drop::before { content:""; display:block; width:28px; height:28px; margin:0 auto 6px;
+         background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E74D76' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E"); }
+  .drop:hover { border-color:var(--pink); background:var(--pink-l); }
+  .drop.has { border-style:solid; border-color:var(--pink); color:var(--ink); background:#fff; }
+  .drop.has::before { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e7a4f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.5l2.5 2.5L16 9.5'/%3E%3C/svg%3E"); }
   .drop input { display:none; }
-  .mono { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:.8rem; word-break:break-all; }
-  table.ai { width:100%; border-collapse:collapse; font-size:.9rem; }
-  table.ai td { padding:6px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .mono { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:.78rem; word-break:break-all; color:#4a4652; }
+  table.ai { width:100%; border-collapse:collapse; font-size:.92rem; }
+  table.ai td { padding:9px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.ai tr:last-child td { border-bottom:0; }
   table.ai td:first-child { width:46%; }
-  .hint { font-size:.78rem; color:var(--muted); margin-top:3px; }
-  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
-  button.main { background:var(--pink); color:#fff; border:0; padding:12px 20px; font-size:1rem; border-radius:6px; cursor:pointer; }
-  button.main:disabled { opacity:.45; cursor:not-allowed; }
-  button.sec { background:#fff; border:1px solid var(--pink); color:var(--pink); padding:8px 14px; border-radius:6px; cursor:pointer; font-size:.9rem; }
-  .result { margin-top:16px; padding:14px 16px; border-radius:6px; background:#fff; border:1px solid var(--line); }
-  .result.ok { border-left:5px solid var(--ok); } .result.warn { border-left:5px solid var(--warn); } .result.err { border-left:5px solid var(--err); }
-  .result h3 { margin:0 0 8px; font-size:1rem; }
-  .result ul { margin:6px 0 0; padding-left:20px; }
+  .hint { font-size:.8rem; color:var(--muted); margin-top:4px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+  button.main { background:var(--pink); color:#fff; border:0; padding:12px 24px; font-size:1rem; font-weight:600; border-radius:8px; cursor:pointer; font-family:inherit; }
+  button.main:hover:not(:disabled) { background:var(--pink-d); }
+  button.main:disabled { background:#e3c6cf; cursor:not-allowed; }
+  button.sec, label.sec { background:#fff; border:1px solid var(--pink) !important; color:var(--pink-d) !important; padding:9px 16px; border-radius:8px !important; cursor:pointer; font-size:.92rem; font-family:inherit; }
+  button.sec:hover, label.sec:hover { background:var(--pink-l); }
+  .result { margin-top:16px; padding:14px 18px; border-radius:10px; background:#fff; border:1px solid var(--line); }
+  .result.ok { border-left:4px solid var(--ok); } .result.warn { border-left:4px solid var(--warn); } .result.err { border-left:4px solid var(--err); }
+  .result h3 { margin:0 0 8px; font-size:1.02rem; }
+  .result ul { margin:6px 0 0; padding-left:20px; } .result li { margin:3px 0; }
   .ok-t { color:var(--ok); } .warn-t { color:var(--warn); } .err-t { color:var(--err); }
   .keybox { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-  .links { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.88rem; margin:-6px 0 18px; }
-  .links a, .more a { color:var(--pink); text-decoration:none; font-weight:600; }
-  .links a:hover, .more a:hover { text-decoration:underline; }
-  .more { margin-top:12px; padding:10px 14px; background:#fdf0f3; border-radius:6px; font-size:.9rem; }
-  footer a { color:var(--pink); }
-  footer { max-width:880px; margin:0 auto; padding:0 24px 40px; font-size:.78rem; color:var(--muted); }
-  @media (max-width:640px){ .row2{ grid-template-columns:1fr; } }
+  .more { margin-top:14px; padding:11px 15px; background:var(--pink-l); border-radius:8px; font-size:.9rem; }
+  .more a { color:var(--pink-d); font-weight:600; text-decoration:none; }
+  .more a:hover { text-decoration:underline; }
+  footer { max-width:880px; margin:0 auto; padding:20px 24px 40px; font-size:.78rem; color:var(--muted); border-top:1px solid var(--line); }
+  footer a { color:var(--pink-d); }
+  @media (max-width:640px){ .row2{ grid-template-columns:1fr; } .head{ flex-direction:column; text-align:center; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>ZNL-Showfile-Siegel <span class="alpha">ALPHA 0.3</span></h1>
+ <div class="head">
+  <svg class="emblem" viewBox="0 0 120 120" aria-hidden="true">
+    <defs><path id="ring" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+    <circle cx="60" cy="60" r="57" fill="none" stroke="#E74D76" stroke-width="2"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#E74D76" stroke-width="1" stroke-dasharray="2 4"/>
+    <text font-size="9.5" font-weight="700" letter-spacing="2.2" fill="#E74D76" font-family="Segoe UI, sans-serif"><textPath href="#ring" startOffset="0">ZNL · SHOWFILE · SIEGEL · ZNL · SHOWFILE · SIEGEL ·</textPath></text>
+    <circle cx="60" cy="60" r="30" fill="#E74D76"/>
+    <text x="60" y="67" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Segoe UI, sans-serif">ZNL</text>
+  </svg>
+  <div>
+  <h1><span class="znl">ZNL</span>-Showfile-Siegel <span class="alpha">ALPHA 0.4</span></h1>
   <p>Prototyp des <a data-l="initiative" href="#" style="color:inherit">ZentrumNeueLichtkultur</a>. Alles läuft lokal in deinem Browser. Dein Showfile verlässt diesen Rechner nicht.</p>
+  </div>
+ </div>
 </header>
 <main>
   <div id="nosupport" class="result err" style="display:none">
@@ -155,7 +186,7 @@
       <p class="hint" style="margin-top:0">Der Schlüssel unterschreibt deine Siegel. Er wird nur lokal erzeugt und nicht übertragen. Bewahre die Schlüsseldatei sicher auf und gib sie nicht weiter: Wer sie hat, kann in deinem Namen siegeln. Geht sie verloren, kannst du mit einem neuen Schlüssel weiter siegeln, die alten Siegel bleiben prüfbar.</p>
       <div class="keybox">
         <button class="sec" onclick="newKey()">Neuen Schlüssel erzeugen</button>
-        <label class="sec" style="margin:0;color:var(--pink);border:1px solid var(--pink);border-radius:6px;padding:8px 14px;cursor:pointer;font-size:.9rem">
+        <label class="sec" style="margin:0">
           Schlüsseldatei laden<input type="file" id="file-k" accept=".json,application/json" style="display:none">
         </label>
       </div>
@@ -164,7 +195,7 @@
   </section>
 </main>
 <footer>
-  ZNL-Showfile-Siegel, Alpha 0.3 – Prototyp, kein fertiges Produkt. Das Siegel belegt, welche Erklärung wann zu genau dieser Datei abgegeben wurde und dass Datei und Erklärung seitdem unverändert sind. Es belegt nicht, wer hinter dem Schlüssel steht, und nicht, dass das Showfile ein Werk im Sinne des Urheberrechts ist. Es ist kein Kopierschutz. Die Uhrzeit stammt vom eigenen Rechner und ist kein unabhängiger Zeitstempel. Rechtlich nicht geprüft.
+  ZNL-Showfile-Siegel, Alpha 0.4. Prototyp, kein fertiges Produkt. Das Siegel belegt, welche Erklärung wann zu genau dieser Datei abgegeben wurde und dass Datei und Erklärung seitdem unverändert sind. Es belegt nicht, wer hinter dem Schlüssel steht, und nicht, dass das Showfile ein Werk im Sinne des Urheberrechts ist. Es ist kein Kopierschutz. Die Uhrzeit stammt vom eigenen Rechner und ist kein unabhängiger Zeitstempel. Rechtlich nicht geprüft.
   <br>ZentrumNeueLichtkultur · <a data-l="initiative" href="#" target="_blank" rel="noopener">zentrumneuelichtkultur.de/showfile-siegel</a> · <a href="https://github.com/ZNL-Showfile-Siegel/znl-showfile-siegel" target="_blank" rel="noopener">GitHub</a> · showfile-siegel@zentrumneuelichtkultur.de
 </footer>
 
@@ -248,7 +279,7 @@ async function createSeal({fileBytes, fileName, fields, ai, prev, privateKey, pu
     vorversion: prev ? { datei_sha256: prev.datei.sha256, siegel_sha256: await sha256Hex(enc.encode(canonical(prev))) } : null,
     erstellt: (now || new Date()).toISOString(),
     zeitquelle: "lokale Uhr (kein unabhängiger Zeitstempel)",
-    software: "ZNL-Showfile-Siegel Alpha 0.3",
+    software: "ZNL-Showfile-Siegel Alpha 0.4",
     info: LINKS.initiative
   };
   const sig = await crypto.subtle.sign({name:"Ed25519"}, privateKey, enc.encode(canonical(seal)));
@@ -338,7 +369,7 @@ if (typeof document !== "undefined") {
       const seal = await createSeal({ fileBytes:sFile.bytes, fileName:sFile.name, fields, ai, prev:vSeal, privateKey:key.privateKey, publicJwk:key.publicJwk });
       const name = sealName(sFile.name);
       download(name, JSON.stringify(seal, null, 2));
-      $("out-s").innerHTML = `<div class="result ok"><h3 class="ok-t">Gesiegelt</h3>Die Datei <b>${esc(name)}</b> wurde heruntergeladen. Lege sie neben das Showfile und gib beide immer zusammen weiter.<ul><li>Werk-ID: <span class="mono">${seal.werk_id}</span></li><li>Version: ${seal.version}</li><li>SHA-256: <span class="mono">${seal.datei.sha256}</span></li></ul><div class="more">Warum deine Lichtgestaltung ein Werk sein kann: <a href="${L("werk")}" target="_blank" rel="noopener">Licht als Werk</a></div></div>`;
+      $("out-s").innerHTML = `<div class="result ok "><h3 class="ok-t">Gesiegelt</h3>Die Datei <b>${esc(name)}</b> wurde heruntergeladen. Lege sie neben das Showfile und gib beide immer zusammen weiter.<ul><li>Werk-ID: <span class="mono">${seal.werk_id}</span></li><li>Version: ${seal.version}</li><li>SHA-256: <span class="mono">${seal.datei.sha256}</span></li></ul><div class="more">Warum deine Lichtgestaltung ein Werk sein kann: <a href="${L("werk")}" target="_blank" rel="noopener">Licht als Werk</a></div></div>`;
     } catch(e){ $("out-s").innerHTML = `<div class="result err"><h3 class="err-t">Fehler beim Siegeln</h3>${esc(e.message||e)}</div>`; }
   };
 
@@ -351,7 +382,7 @@ if (typeof document !== "undefined") {
     const cls = r.fehler.length ? "err" : (r.hinweise.length && !r.inhalt) || !r.name ? "warn" : "ok";
     const title = r.fehler.length ? "Prüfung fehlgeschlagen" : r.inhalt ? "Inhaltlich unverändert, Siegel gültig" : r.hinweise.length ? "Inhalt und Signatur passen, mit Hinweis" : "Showfile und Siegel passen zusammen";
     const ai = s.ai_use ? AI_ZWECKE.map(([k,l]) => `<li>${l}: <b>${esc((AI_WERTE.find(w=>w[0]===s.ai_use[k])||[0,"–"])[1])}</b></li>`).join("") + (s.ai_use.hinweis ? `<li>Erläuterung: ${esc(s.ai_use.hinweis)}</li>` : "") : "";
-    $("out-p").innerHTML = `<div class="result ${cls}"><h3 class="${cls}-t">${title}</h3>
+    $("out-p").innerHTML = `<div class="result ${cls} "><h3 class="${cls}-t">${title}</h3>
       <ul>${r.fehler.map(x=>`<li class="err-t">${esc(x)}</li>`).join("")}${r.hinweise.map(x=>`<li class="warn-t">${esc(x)}</li>`).join("")}</ul>
       ${r.schema ? `<ul>
         <li>Datei: ${r.stufe==="identisch" ? '<span class="ok-t">identisch (Byte für Byte)</span>' : r.stufe==="inhaltlich unverändert" ? '<span class="ok-t">inhaltlich unverändert</span> (neu gespeichert)' : '<span class="err-t">verändert</span>'}</li>
