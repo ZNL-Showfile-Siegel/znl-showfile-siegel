@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZNL-Showfile-Siegel (Alpha 0.2)</title>
+<title>ZNL-Showfile-Siegel (Alpha 0.3)</title>
 <style>
   :root { --pink:#E74D76; --ink:#1d1d1f; --muted:#6b6b70; --line:#dcdce0; --bg:#fafafa; --ok:#1f7a4d; --warn:#a15c00; --err:#b3261e; }
   * { box-sizing:border-box; }
@@ -40,14 +40,19 @@
   .result ul { margin:6px 0 0; padding-left:20px; }
   .ok-t { color:var(--ok); } .warn-t { color:var(--warn); } .err-t { color:var(--err); }
   .keybox { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .links { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.88rem; margin:-6px 0 18px; }
+  .links a, .more a { color:var(--pink); text-decoration:none; font-weight:600; }
+  .links a:hover, .more a:hover { text-decoration:underline; }
+  .more { margin-top:12px; padding:10px 14px; background:#fdf0f3; border-radius:6px; font-size:.9rem; }
+  footer a { color:var(--pink); }
   footer { max-width:880px; margin:0 auto; padding:0 24px 40px; font-size:.78rem; color:var(--muted); }
   @media (max-width:640px){ .row2{ grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>ZNL-Showfile-Siegel <span class="alpha">ALPHA 0.2</span></h1>
-  <p>Prototyp des ZentrumNeueLichtkultur. Alles läuft lokal in deinem Browser. Dein Showfile verlässt diesen Rechner nicht.</p>
+  <h1>ZNL-Showfile-Siegel <span class="alpha">ALPHA 0.3</span></h1>
+  <p>Prototyp des <a data-l="initiative" href="#" style="color:inherit">ZentrumNeueLichtkultur</a>. Alles läuft lokal in deinem Browser. Dein Showfile verlässt diesen Rechner nicht.</p>
 </header>
 <main>
   <div id="nosupport" class="result err" style="display:none">
@@ -60,6 +65,13 @@
     <button id="tab-p" onclick="showTab('p')">Prüfen</button>
     <button id="tab-k" onclick="showTab('k')">Schlüssel</button>
   </nav>
+  <div class="links">
+    <a data-l="initiative" href="#" target="_blank" rel="noopener">Die Initiative</a>
+    <a data-l="funktion" href="#" target="_blank" rel="noopener">So funktioniert das Siegel</a>
+    <a data-l="werk" href="#" target="_blank" rel="noopener">Licht als Werk</a>
+    <a data-l="essay" href="#" target="_blank" rel="noopener">Essay: Die Datei, die sich erinnern soll</a>
+    <a data-l="english" href="#" target="_blank" rel="noopener">English</a>
+  </div>
 
   <!-- ===================== SIEGELN ===================== -->
   <section id="sec-s" class="active">
@@ -152,13 +164,13 @@
   </section>
 </main>
 <footer>
-  ZNL-Showfile-Siegel, Alpha 0.2 – Prototyp, kein fertiges Produkt. Das Siegel belegt, welche Erklärung wann zu genau dieser Datei abgegeben wurde und dass Datei und Erklärung seitdem unverändert sind. Es belegt nicht, wer hinter dem Schlüssel steht, und nicht, dass das Showfile ein Werk im Sinne des Urheberrechts ist. Es ist kein Kopierschutz. Die Uhrzeit stammt vom eigenen Rechner und ist kein unabhängiger Zeitstempel. Rechtlich nicht geprüft.
-  <br>ZentrumNeueLichtkultur · <a href="https://zentrumneuelichtkultur.de/showfile-siegel/">zentrumneuelichtkultur.de/showfile-siegel</a>
+  ZNL-Showfile-Siegel, Alpha 0.3 – Prototyp, kein fertiges Produkt. Das Siegel belegt, welche Erklärung wann zu genau dieser Datei abgegeben wurde und dass Datei und Erklärung seitdem unverändert sind. Es belegt nicht, wer hinter dem Schlüssel steht, und nicht, dass das Showfile ein Werk im Sinne des Urheberrechts ist. Es ist kein Kopierschutz. Die Uhrzeit stammt vom eigenen Rechner und ist kein unabhängiger Zeitstempel. Rechtlich nicht geprüft.
+  <br>ZentrumNeueLichtkultur · <a data-l="initiative" href="#" target="_blank" rel="noopener">zentrumneuelichtkultur.de/showfile-siegel</a> · <a href="https://github.com/ZNL-Showfile-Siegel/znl-showfile-siegel" target="_blank" rel="noopener">GitHub</a> · showfile-siegel@zentrumneuelichtkultur.de
 </footer>
 
 <script>
 /* ================= Kern (auch in test.mjs genutzt) ================= */
-const SCHEMA = "znl-showfile-siegel/0.2";
+const SCHEMA = "znl-showfile-siegel/0.3";
 
 /* Inhalts-Fingerabdruck: ignoriert nur Angaben, die das Pult bei jedem Speichern neu schreibt.
    MagicQ (getestet mit 1.9.5 PC): Kopfzeile "\ Time:" und 4. Feld des Datensatzes "J" (Speicherzeit als Unix-Zeit),
@@ -183,6 +195,15 @@ function magicqInfo(bytes){
   return m ? `ChamSys MagicQ ${m[1]} (${m[2].trim()})` : "";
 }
 const SUFFIX = ".znl-siegel.json";
+const ZNL = "https://zentrumneuelichtkultur.de/";
+const UTM = "?utm_source=siegel-app&utm_medium=app";
+const LINKS = {
+  initiative: ZNL + "showfile-siegel/",
+  funktion:   ZNL + "showfile-siegel-funktionsweise/",
+  werk:       ZNL + "licht-als-werk-de/",
+  essay:      ZNL + "showfile-siegel-essay/",
+  english:    ZNL + "showfile-seal-en/"
+};
 const AI_ZWECKE = [
   ["generatives_training", "Training generativer KI"],
   ["sonstiges_training", "Sonstiges KI-Training"],
@@ -227,7 +248,8 @@ async function createSeal({fileBytes, fileName, fields, ai, prev, privateKey, pu
     vorversion: prev ? { datei_sha256: prev.datei.sha256, siegel_sha256: await sha256Hex(enc.encode(canonical(prev))) } : null,
     erstellt: (now || new Date()).toISOString(),
     zeitquelle: "lokale Uhr (kein unabhängiger Zeitstempel)",
-    software: "ZNL-Showfile-Siegel Alpha 0.2"
+    software: "ZNL-Showfile-Siegel Alpha 0.3",
+    info: LINKS.initiative
   };
   const sig = await crypto.subtle.sign({name:"Ed25519"}, privateKey, enc.encode(canonical(seal)));
   seal.signatur = { alg: "Ed25519", public_key: publicJwk.x, wert: b64u(sig) };
@@ -266,6 +288,8 @@ if (typeof document !== "undefined") {
 
   window.showTab = t => { for (const x of ["s","p","k"]) { document.getElementById("tab-"+x).classList.toggle("active", x===t); document.getElementById("sec-"+x).classList.toggle("active", x===t); } };
   const $ = id => document.getElementById(id);
+  const L = k => LINKS[k] + UTM;
+  document.querySelectorAll("a[data-l]").forEach(a => { a.href = L(a.dataset.l); a.target = "_blank"; a.rel = "noopener"; });
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function download(name, text){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:"application/json"})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); }
   async function readFile(f){ return new Uint8Array(await f.arrayBuffer()); }
@@ -314,7 +338,7 @@ if (typeof document !== "undefined") {
       const seal = await createSeal({ fileBytes:sFile.bytes, fileName:sFile.name, fields, ai, prev:vSeal, privateKey:key.privateKey, publicJwk:key.publicJwk });
       const name = sealName(sFile.name);
       download(name, JSON.stringify(seal, null, 2));
-      $("out-s").innerHTML = `<div class="result ok"><h3 class="ok-t">Gesiegelt</h3>Die Datei <b>${esc(name)}</b> wurde heruntergeladen. Lege sie neben das Showfile und gib beide immer zusammen weiter.<ul><li>Werk-ID: <span class="mono">${seal.werk_id}</span></li><li>Version: ${seal.version}</li><li>SHA-256: <span class="mono">${seal.datei.sha256}</span></li></ul></div>`;
+      $("out-s").innerHTML = `<div class="result ok"><h3 class="ok-t">Gesiegelt</h3>Die Datei <b>${esc(name)}</b> wurde heruntergeladen. Lege sie neben das Showfile und gib beide immer zusammen weiter.<ul><li>Werk-ID: <span class="mono">${seal.werk_id}</span></li><li>Version: ${seal.version}</li><li>SHA-256: <span class="mono">${seal.datei.sha256}</span></li></ul><div class="more">Warum deine Lichtgestaltung ein Werk sein kann: <a href="${L("werk")}" target="_blank" rel="noopener">Licht als Werk</a></div></div>`;
     } catch(e){ $("out-s").innerHTML = `<div class="result err"><h3 class="err-t">Fehler beim Siegeln</h3>${esc(e.message||e)}</div>`; }
   };
 
@@ -340,7 +364,7 @@ if (typeof document !== "undefined") {
         <li>Werk-ID ${esc(s.werk_id||"")}, Version ${esc(s.version||"")}${s.vorversion ? " (hat Vorversion)" : ""}</li>
         <li>Gesiegelt: ${esc(s.erstellt||"")} (lokale Uhr)</li>
       </ul><p style="margin:10px 0 2px"><b>KI-Erklärung</b></p><ul>${ai}</ul>` : ""}
-      <p class="hint">Der Schlüssel belegt nur, dass derselbe Schlüsselinhaber gesiegelt hat, nicht wer die Person ist.</p></div>`;
+      <p class="hint">Der Schlüssel belegt nur, dass derselbe Schlüsselinhaber gesiegelt hat, nicht wer die Person ist.</p><div class="more">Du hast ein gesiegeltes Showfile bekommen? Was dahinter steckt: <a href="${L("initiative")}" target="_blank" rel="noopener">Die Initiative ZNL-Showfile-Siegel</a> · <a href="${L("funktion")}" target="_blank" rel="noopener">So funktioniert das Siegel</a></div></div>`;
   };
 
   async function setKey(privJwk, pubJwk){

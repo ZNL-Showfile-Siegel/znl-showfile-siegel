@@ -1,4 +1,4 @@
-# ZNL-Showfile-Siegel – Spezifikation 0.2 (Entwurf)
+# ZNL-Showfile-Siegel – Spezifikation 0.3 (Entwurf)
 
 Status: Alpha. Felder und Regeln können sich bis Version 1.0 ändern.
 
@@ -24,7 +24,7 @@ Der Name wird nicht verändert, gekürzt oder normalisiert. Der ursprüngliche D
 
 | Feld | Typ | Bedeutung |
 |---|---|---|
-| `schema` | Text | `znl-showfile-siegel/0.2` (0.1 wird weiter geprüft) |
+| `schema` | Text | `znl-showfile-siegel/0.3` (0.1 und 0.2 werden weiter geprüft) |
 | `werk_id` | UUID | Bleibt über alle Versionen eines Werks gleich |
 | `version` | Zahl | 1 beim ersten Siegel, +1 je Folgeversion |
 | `datei.name` | Text | Dateiname beim Siegeln |
@@ -43,6 +43,7 @@ Der Name wird nicht verändert, gekürzt oder normalisiert. Der ursprüngliche D
 | `erstellt` | ISO 8601 | Zeitpunkt nach lokaler Uhr |
 | `zeitquelle` | Text | In 0.1 immer „lokale Uhr“ |
 | `software` | Text | Erzeugende Software |
+| `info` | URL | Seite der Initiative, damit Empfänger eines Siegels mehr erfahren (ab 0.3) |
 | `signatur` | Objekt | `alg` = `Ed25519`, `public_key` (base64url, 32 Byte), `wert` (base64url) |
 
 ## 4. KI-Erklärung (`ai_use`)

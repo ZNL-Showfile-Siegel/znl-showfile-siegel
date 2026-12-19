@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.0-alpha – 2026-12-19
+- Links zu den ZNL-Seiten: Initiative, Funktionsweise, Licht als Werk, Essay, English
+- Hinweis nach dem Siegeln und nach dem Prüfen mit weiterführendem Link
+- Neues Feld `info` im Siegel: Wer eine Siegeldatei öffnet, findet die Adresse der Initiative
+
 ## v0.2.0-alpha – 2026-12-19
 - Inhalts-Fingerabdruck für ChamSys MagicQ (`.shw`): Neu speichern ohne Änderung ergibt „inhaltlich unverändert“ statt Fehler
 - Prüfergebnis in drei Stufen: identisch, inhaltlich unverändert, verändert

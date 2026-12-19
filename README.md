@@ -1,4 +1,4 @@
-# ZNL-Showfile-Siegel – Alpha 0.2
+# ZNL-Showfile-Siegel – Alpha 0.3
 
 **Prototyp des ZentrumNeueLichtkultur (ZNL). Kein fertiges Produkt.**
 
@@ -59,6 +59,14 @@ Rechtlich nicht geprüft. Keine Rechtsberatung.
 - **Eine Datei pro Siegel.** Hog-4-Shows (Ordner) bitte als Backup-Archiv siegeln.
 - **Kein unabhängiger Zeitstempel** (RFC 3161). Folgt in einer späteren Version.
 - **Das Format kann sich ändern.** Siegel aus der Alpha sind Testsiegel. Siegel aus 0.1 bleiben prüfbar.
+
+## Mehr zur Initiative
+
+- [Die Initiative ZNL-Showfile-Siegel](https://zentrumneuelichtkultur.de/showfile-siegel/)
+- [So funktioniert das Siegel](https://zentrumneuelichtkultur.de/showfile-siegel-funktionsweise/)
+- [Licht als Werk: Was Lichtgestaltung schützenswert macht](https://zentrumneuelichtkultur.de/licht-als-werk-de/)
+- [Essay: Die Datei, die sich erinnern soll](https://zentrumneuelichtkultur.de/showfile-siegel-essay/)
+- [English version](https://zentrumneuelichtkultur.de/showfile-seal-en/)
 
 ## Rückmeldung
 
