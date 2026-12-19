@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.0-alpha – 2026-12-19
+- Inhalts-Fingerabdruck für ChamSys MagicQ (`.shw`): Neu speichern ohne Änderung ergibt „inhaltlich unverändert“ statt Fehler
+- Prüfergebnis in drei Stufen: identisch, inhaltlich unverändert, verändert
+- Erklärung „So liest du das Ergebnis“ in der App, Abschnitt „Wann passt das Siegel nicht mehr?“ im README
+- Hinweis beim Siegeln je nach erkanntem Format
+- Pult und Version werden bei MagicQ automatisch aus der Datei übernommen
+- Siegel aus 0.1 bleiben prüfbar
+
 ## v0.1.0-alpha – 2026-12-19
 - Erste Alpha: Schlüssel erzeugen/laden, Siegeln, Prüfen
 - Begleitdatei `<Showfile-Name>.znl-siegel.json`

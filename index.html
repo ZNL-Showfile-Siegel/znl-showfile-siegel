@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZNL-Showfile-Siegel (Alpha 0.1)</title>
+<title>ZNL-Showfile-Siegel (Alpha 0.2)</title>
 <style>
   :root { --pink:#E74D76; --ink:#1d1d1f; --muted:#6b6b70; --line:#dcdce0; --bg:#fafafa; --ok:#1f7a4d; --warn:#a15c00; --err:#b3261e; }
   * { box-sizing:border-box; }
@@ -46,7 +46,7 @@
 </head>
 <body>
 <header>
-  <h1>ZNL-Showfile-Siegel <span class="alpha">ALPHA 0.1</span></h1>
+  <h1>ZNL-Showfile-Siegel <span class="alpha">ALPHA 0.2</span></h1>
   <p>Prototyp des ZentrumNeueLichtkultur. Alles läuft lokal in deinem Browser. Dein Showfile verlässt diesen Rechner nicht.</p>
 </header>
 <main>
@@ -123,6 +123,17 @@
       <p style="margin:14px 0 0"><button class="main" id="btn-check" disabled onclick="doCheck()">Prüfen</button></p>
       <div id="out-p"></div>
     </fieldset>
+    <fieldset>
+      <legend>So liest du das Ergebnis</legend>
+      <table class="ai">
+        <tr><td><b class="ok-t">identisch</b></td><td>Die Datei ist Byte für Byte dieselbe wie beim Siegeln.</td></tr>
+        <tr><td><b class="ok-t">inhaltlich unverändert</b></td><td>Die Show wurde neu gespeichert, sonst nichts. Das Pult hat nur die Speicherzeit neu geschrieben. Derzeit nur für ChamSys MagicQ (.shw).</td></tr>
+        <tr><td><b class="err-t">verändert</b></td><td>Die Show wurde geändert, mit einer anderen Software-Version oder auf einem anderen Gerät gespeichert (Pult ↔ PC), oder es ist eine andere Datei. Bei grandMA, Hog und Avolites reicht in der Alpha schon erneutes Speichern ohne Änderung.</td></tr>
+        <tr><td><b>Signatur gültig</b></td><td>Die Angaben im Siegel (Urheber, Rechte, KI-Erklärung) sind seit dem Siegeln unverändert.</td></tr>
+        <tr><td><b class="err-t">Signatur ungültig</b></td><td>Jemand hat die Angaben in der Siegeldatei nachträglich geändert.</td></tr>
+      </table>
+      <p class="hint">Tipp: Wenn du die Show weiterbearbeitest, siegle die neue Fassung mit dem alten Siegel als Vorversion. So entsteht eine nachvollziehbare Versionskette.</p>
+    </fieldset>
   </section>
 
   <!-- ===================== SCHLÜSSEL ===================== -->
@@ -141,13 +152,36 @@
   </section>
 </main>
 <footer>
-  ZNL-Showfile-Siegel, Alpha 0.1 – Prototyp, kein fertiges Produkt. Das Siegel belegt, welche Erklärung wann zu genau dieser Datei abgegeben wurde und dass Datei und Erklärung seitdem unverändert sind. Es belegt nicht, wer hinter dem Schlüssel steht, und nicht, dass das Showfile ein Werk im Sinne des Urheberrechts ist. Es ist kein Kopierschutz. Die Uhrzeit stammt vom eigenen Rechner und ist kein unabhängiger Zeitstempel. Rechtlich nicht geprüft.
+  ZNL-Showfile-Siegel, Alpha 0.2 – Prototyp, kein fertiges Produkt. Das Siegel belegt, welche Erklärung wann zu genau dieser Datei abgegeben wurde und dass Datei und Erklärung seitdem unverändert sind. Es belegt nicht, wer hinter dem Schlüssel steht, und nicht, dass das Showfile ein Werk im Sinne des Urheberrechts ist. Es ist kein Kopierschutz. Die Uhrzeit stammt vom eigenen Rechner und ist kein unabhängiger Zeitstempel. Rechtlich nicht geprüft.
   <br>ZentrumNeueLichtkultur · <a href="https://zentrumneuelichtkultur.de/showfile-siegel/">zentrumneuelichtkultur.de/showfile-siegel</a>
 </footer>
 
 <script>
 /* ================= Kern (auch in test.mjs genutzt) ================= */
-const SCHEMA = "znl-showfile-siegel/0.1";
+const SCHEMA = "znl-showfile-siegel/0.2";
+
+/* Inhalts-Fingerabdruck: ignoriert nur Angaben, die das Pult bei jedem Speichern neu schreibt.
+   MagicQ (getestet mit 1.9.5 PC): Kopfzeile "\ Time:" und 4. Feld des Datensatzes "J" (Speicherzeit als Unix-Zeit),
+   dazu Zeilenenden (LF/CRLF). Alles andere fliesst unverändert ein. */
+function detectFormat(fileName, bytes){
+  const head = new TextDecoder("latin1").decode(bytes.slice(0, 64));
+  if (/\.shw$/i.test(fileName) && head.startsWith("\\ MagicQ Show File")) return "magicq-1";
+  return null;
+}
+async function contentHash(method, bytes){
+  if (method !== "magicq-1") return null;
+  const lines = new TextDecoder("latin1").decode(bytes).split("\n").map(l => l.replace(/\r$/, ""));
+  const norm = lines.filter(l => !l.startsWith("\\ Time:")).map(l => {
+    if (!l.startsWith("J,")) return l;
+    const f = l.split(","); if (f.length > 3) f[3] = "*"; return f.join(",");
+  }).join("\n");
+  return sha256Hex(enc.encode(norm));
+}
+function magicqInfo(bytes){
+  const head = new TextDecoder("latin1").decode(bytes.slice(0, 600));
+  const m = head.match(/Version: ([^ ]+) Product: (.+?) Hostname/);
+  return m ? `ChamSys MagicQ ${m[1]} (${m[2].trim()})` : "";
+}
 const SUFFIX = ".znl-siegel.json";
 const AI_ZWECKE = [
   ["generatives_training", "Training generativer KI"],
@@ -175,11 +209,13 @@ async function keyFingerprint(pubX){ const h = await sha256Hex(unb64u(pubX)); re
 
 async function createSeal({fileBytes, fileName, fields, ai, prev, privateKey, publicJwk, now}){
   const fileHash = await sha256Hex(fileBytes);
+  const methode = detectFormat(fileName, fileBytes);
+  const inhalt = methode ? { methode, sha256: await contentHash(methode, fileBytes) } : null;
   const seal = {
     schema: SCHEMA,
     werk_id: prev ? prev.werk_id : crypto.randomUUID(),
     version: prev ? (prev.version||1) + 1 : 1,
-    datei: { name: fileName, groesse: fileBytes.byteLength, sha256: fileHash },
+    datei: { name: fileName, groesse: fileBytes.byteLength, sha256: fileHash, inhalt },
     erklaerung: ERKLAERUNG,
     urheber: fields.urheber,
     rechteinhaber: fields.rechteinhaber || fields.urheber,
@@ -191,7 +227,7 @@ async function createSeal({fileBytes, fileName, fields, ai, prev, privateKey, pu
     vorversion: prev ? { datei_sha256: prev.datei.sha256, siegel_sha256: await sha256Hex(enc.encode(canonical(prev))) } : null,
     erstellt: (now || new Date()).toISOString(),
     zeitquelle: "lokale Uhr (kein unabhängiger Zeitstempel)",
-    software: "ZNL-Showfile-Siegel Alpha 0.1"
+    software: "ZNL-Showfile-Siegel Alpha 0.2"
   };
   const sig = await crypto.subtle.sign({name:"Ed25519"}, privateKey, enc.encode(canonical(seal)));
   seal.signatur = { alg: "Ed25519", public_key: publicJwk.x, wert: b64u(sig) };
@@ -199,13 +235,19 @@ async function createSeal({fileBytes, fileName, fields, ai, prev, privateKey, pu
 }
 
 async function checkSeal({fileBytes, fileName, seal}){
-  const r = { hash:false, sig:false, name:true, schema:false, fehler:[], hinweise:[] };
+  const r = { hash:false, inhalt:false, stufe:"verändert", sig:false, name:true, schema:false, fehler:[], hinweise:[] };
   if (!seal || typeof seal !== "object") { r.fehler.push("Die Siegeldatei ist kein gültiges JSON-Objekt."); return r; }
   r.schema = typeof seal.schema === "string" && seal.schema.startsWith("znl-showfile-siegel/");
   if (!r.schema) r.fehler.push("Die Datei ist kein ZNL-Showfile-Siegel.");
   const h = await sha256Hex(fileBytes);
   r.hash = !!(seal.datei && seal.datei.sha256 === h);
-  if (!r.hash) r.fehler.push("Der Inhalt des Showfiles passt nicht zum Siegel. Die Datei wurde verändert, neu gespeichert oder es ist eine andere Datei.");
+  const ih = seal.datei && seal.datei.inhalt;
+  if (!r.hash && ih && ih.methode) {
+    r.inhalt = (await contentHash(ih.methode, fileBytes)) === ih.sha256;
+  }
+  r.stufe = r.hash ? "identisch" : r.inhalt ? "inhaltlich unverändert" : "verändert";
+  if (r.inhalt) r.hinweise.push("Die Datei wurde nach dem Siegeln im Pult neu gespeichert. Abweichend sind nur die Angaben, die das Pult bei jedem Speichern neu schreibt (Speicherzeit). Der Inhalt der Show ist unverändert.");
+  if (!r.hash && !r.inhalt) r.fehler.push(ih ? "Der Inhalt der Show weicht vom Siegel ab. Mögliche Gründe: Änderung an der Show, Speichern mit einer anderen Software-Version oder auf einem anderen Gerät, oder es ist eine andere Datei." : "Die Datei passt nicht zum Siegel. Für dieses Format prüft die Alpha nur Byte für Byte: Schon erneutes Speichern im Pult ohne Änderung führt zu diesem Ergebnis. Oder die Show wurde geändert, oder es ist eine andere Datei.");
   if (seal.datei && seal.datei.name !== fileName) { r.name = false; r.hinweise.push(`Dateiname weicht ab: gesiegelt als „${seal.datei.name}“, geprüft als „${fileName}“.`); }
   try {
     const { signatur, ...rest } = seal;
@@ -248,7 +290,11 @@ if (typeof document !== "undefined") {
   bindDrop("drop-s","file-s", async f => {
     sFile = { name:f.name, bytes: await readFile(f) };
     $("drop-s").classList.add("has"); $("drop-s-text").textContent = `${f.name} (${fmtSize(f.size)})`;
-    $("hash-s").textContent = "SHA-256: " + await sha256Hex(sFile.bytes);
+    const fmt = detectFormat(sFile.name, sFile.bytes);
+    $("hash-s").innerHTML = "SHA-256: " + await sha256Hex(sFile.bytes) + (fmt
+      ? `<div class="result ok" style="font-family:inherit;font-size:.85rem"><b>ChamSys MagicQ erkannt.</b> Das Siegel bleibt prüfbar, wenn du die Show ohne Änderung auf demselben Gerät mit derselben Software-Version neu speicherst. Ein Wechsel der Version oder des Geräts (Pult ↔ PC) gilt als Veränderung.</div>`
+      : `<div class="result warn" style="font-family:inherit;font-size:.85rem"><b>Für dieses Format prüft die Alpha Byte für Byte.</b> Schon erneutes Speichern im Pult macht das Siegel ungültig. Siegle deshalb eine Kopie, die du nicht mehr im Pult öffnest und speicherst.</div>`);
+    if (fmt && !$("pult").value) $("pult").value = magicqInfo(sFile.bytes);
     $("out-s").innerHTML = ""; updateSealBtn();
   });
   bindDrop("drop-v","file-v", async f => {
@@ -278,13 +324,13 @@ if (typeof document !== "undefined") {
   window.doCheck = async () => {
     const r = await checkSeal({ fileBytes:pFile.bytes, fileName:pFile.name, seal: typeof pSeal==="object" ? pSeal : null });
     const s = pSeal || {};
-    const cls = r.fehler.length ? "err" : r.hinweise.length ? "warn" : "ok";
-    const title = r.fehler.length ? "Prüfung fehlgeschlagen" : r.hinweise.length ? "Inhalt und Signatur passen, mit Hinweis" : "Showfile und Siegel passen zusammen";
+    const cls = r.fehler.length ? "err" : (r.hinweise.length && !r.inhalt) || !r.name ? "warn" : "ok";
+    const title = r.fehler.length ? "Prüfung fehlgeschlagen" : r.inhalt ? "Inhaltlich unverändert, Siegel gültig" : r.hinweise.length ? "Inhalt und Signatur passen, mit Hinweis" : "Showfile und Siegel passen zusammen";
     const ai = s.ai_use ? AI_ZWECKE.map(([k,l]) => `<li>${l}: <b>${esc((AI_WERTE.find(w=>w[0]===s.ai_use[k])||[0,"–"])[1])}</b></li>`).join("") + (s.ai_use.hinweis ? `<li>Erläuterung: ${esc(s.ai_use.hinweis)}</li>` : "") : "";
     $("out-p").innerHTML = `<div class="result ${cls}"><h3 class="${cls}-t">${title}</h3>
       <ul>${r.fehler.map(x=>`<li class="err-t">${esc(x)}</li>`).join("")}${r.hinweise.map(x=>`<li class="warn-t">${esc(x)}</li>`).join("")}</ul>
       ${r.schema ? `<ul>
-        <li>Inhalt (SHA-256): ${r.hash ? '<span class="ok-t">unverändert</span>' : '<span class="err-t">abweichend</span>'}</li>
+        <li>Datei: ${r.stufe==="identisch" ? '<span class="ok-t">identisch (Byte für Byte)</span>' : r.stufe==="inhaltlich unverändert" ? '<span class="ok-t">inhaltlich unverändert</span> (neu gespeichert)' : '<span class="err-t">verändert</span>'}</li>
         <li>Signatur: ${r.sig ? '<span class="ok-t">gültig</span>' : '<span class="err-t">ungültig</span>'}${r.fingerprint ? ` · Schlüssel <span class="mono">${esc(r.fingerprint)}</span>` : ""}</li>
         <li>Urheber: ${esc(s.urheber||"")}${s.rechteinhaber && s.rechteinhaber!==s.urheber ? " · Rechteinhaber: "+esc(s.rechteinhaber) : ""}</li>
         ${s.namensnennung ? `<li>Namensnennung: ${esc(s.namensnennung)}</li>` : ""}

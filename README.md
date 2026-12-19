@@ -1,4 +1,4 @@
-# ZNL-Showfile-Siegel – Alpha 0.1
+# ZNL-Showfile-Siegel – Alpha 0.2
 
 **Prototyp des ZentrumNeueLichtkultur (ZNL). Kein fertiges Produkt.**
 
@@ -19,6 +19,27 @@ Bei einer geänderten Show das Siegel der Vorversion mitladen. Die Werk-ID bleib
 
 Das Showfile verlässt den Rechner nicht. Alle Berechnungen laufen lokal im Browser.
 
+## Wann passt das Siegel nicht mehr?
+
+Das Siegel hängt an der Datei. Lichtpulte schreiben beim Speichern oft mehr als die Show selbst, zum Beispiel die Speicherzeit, die Software-Version oder Fenster- und Netzwerkeinstellungen. Deshalb kennt die Prüfung drei Ergebnisse:
+
+| Ergebnis | Bedeutung |
+|---|---|
+| **identisch** | Die Datei ist Byte für Byte dieselbe wie beim Siegeln. |
+| **inhaltlich unverändert** | Die Show wurde neu gespeichert, sonst nichts. Nur die Speicherzeit ist anders. |
+| **verändert** | Die Show wurde geändert, mit anderer Software-Version oder auf anderem Gerät gespeichert, oder es ist eine andere Datei. |
+
+Was das je Pult heißt (Stand Alpha 0.2):
+
+| Pult | Neu speichern ohne Änderung (gleiches Gerät, gleiche Version) | Andere Version oder anderes Gerät |
+|---|---|---|
+| ChamSys MagicQ (`.shw`) | inhaltlich unverändert (getestet mit 1.9.5 PC) | verändert |
+| grandMA3, grandMA2, Hog 4, Avolites Titan | verändert (noch nicht untersucht) | verändert |
+
+**Faustregel:** Siegle die fertige Fassung und gib diese Datei weiter. Arbeitest du weiter, siegle die neue Fassung mit dem alten Siegel als Vorversion. So entsteht eine Versionskette, und jede Fassung bleibt einzeln prüfbar.
+
+Was die App bei MagicQ ignoriert: die Kopfzeile `\ Time:`, das Zeitfeld im Datensatz `J` und den Unterschied zwischen Windows- und Mac/Linux-Zeilenenden. Alles andere zählt. Details in `SPEC.md`.
+
 ## Was das Siegel belegt und was nicht
 
 | Belegt | Belegt nicht |
@@ -34,10 +55,10 @@ Rechtlich nicht geprüft. Keine Rechtsberatung.
 
 ## Bekannte Grenzen der Alpha
 
-- **Neu speichern ändert die Datei.** Manche Pulte schreiben beim Speichern Zeitstempel oder interne Daten neu, auch ohne inhaltliche Änderung. Dann passt das Siegel nicht mehr. Bitte melden, bei welchen Pulten das passiert.
+- **Neu speichern:** Nur für ChamSys MagicQ abgefangen (siehe oben). Für die anderen Pulte suchen wir Testerinnen und Tester: Show kopieren, Original ohne Änderung neu speichern, beide Dateien über ein Issue oder per Mail schicken.
 - **Eine Datei pro Siegel.** Hog-4-Shows (Ordner) bitte als Backup-Archiv siegeln.
 - **Kein unabhängiger Zeitstempel** (RFC 3161). Folgt in einer späteren Version.
-- **Format 0.1 kann sich ändern.** Siegel aus der Alpha sind Testsiegel.
+- **Das Format kann sich ändern.** Siegel aus der Alpha sind Testsiegel. Siegel aus 0.1 bleiben prüfbar.
 
 ## Rückmeldung
 

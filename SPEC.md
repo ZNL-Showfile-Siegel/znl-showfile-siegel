@@ -1,4 +1,4 @@
-# ZNL-Showfile-Siegel – Spezifikation 0.1 (Entwurf)
+# ZNL-Showfile-Siegel – Spezifikation 0.2 (Entwurf)
 
 Status: Alpha. Felder und Regeln können sich bis Version 1.0 ändern.
 
@@ -24,12 +24,13 @@ Der Name wird nicht verändert, gekürzt oder normalisiert. Der ursprüngliche D
 
 | Feld | Typ | Bedeutung |
 |---|---|---|
-| `schema` | Text | `znl-showfile-siegel/0.1` |
+| `schema` | Text | `znl-showfile-siegel/0.2` (0.1 wird weiter geprüft) |
 | `werk_id` | UUID | Bleibt über alle Versionen eines Werks gleich |
 | `version` | Zahl | 1 beim ersten Siegel, +1 je Folgeversion |
 | `datei.name` | Text | Dateiname beim Siegeln |
 | `datei.groesse` | Zahl | Größe in Byte |
 | `datei.sha256` | Hex | SHA-256 über alle Bytes des Showfiles |
+| `datei.inhalt` | Objekt oder null | Inhalts-Fingerabdruck: `methode` und `sha256`, siehe Abschnitt 5a |
 | `erklaerung` | Text | Bezug auf Showfile und darin festgehaltene Lichtgestaltung |
 | `urheber` | Text | Name des Urhebers |
 | `rechteinhaber` | Text | Inhaber der Nutzungsrechte, Standard = Urheber |
@@ -61,6 +62,25 @@ Je Zweck einer der Werte `nicht_erlaubt`, `eingeschraenkt`, `erlaubt`. Voreinste
 
 Für nicht kommerzielle Forschung greift in der EU voraussichtlich eine gesetzliche Ausnahme (§ 60d UrhG); die Erklärung hält den Willen des Urhebers fest, bindet dort aber möglicherweise nicht.
 
+## 5a. Inhalts-Fingerabdruck
+
+Viele Pulte schreiben beim Speichern Angaben neu, die nichts mit der Show zu tun haben. Für bekannte Formate wird deshalb zusätzlich ein Fingerabdruck über den Inhalt gebildet, bei dem genau diese Angaben ausgelassen werden. Prüfergebnis:
+
+1. `datei.sha256` passt → **identisch**
+2. sonst `datei.inhalt.sha256` passt → **inhaltlich unverändert**
+3. sonst → **verändert**
+
+### Methode `magicq-1` (ChamSys MagicQ, `.shw`)
+
+Erkannt an der Endung `.shw` und dem Dateianfang `\ MagicQ Show File`. Ermittelt durch Doppelspeicher-Test mit MagicQ PC 1.9.5: Beim Speichern ohne Änderung unterscheiden sich nur zwei Zeilen.
+
+1. Bytes als Latin-1 lesen, an LF trennen, ein CR am Zeilenende entfernen.
+2. Zeilen, die mit `\ Time:` beginnen, auslassen.
+3. In Zeilen, die mit `J,` beginnen, das 4. kommagetrennte Feld (Speicherzeit als Unix-Zeit, hexadezimal) durch `*` ersetzen.
+4. Zeilen mit LF verbinden, als UTF-8 kodieren, SHA-256 bilden.
+
+Nicht ausgelassen werden unter anderem Software-Version, Gerätename, IP, Bildschirm- und Fensterlayout und der Programmer-Zustand. Ein Wechsel von Version oder Gerät ergibt daher „verändert“.
+
 ## 5. Signatur
 
 1. Alle Felder außer `signatur` werden kanonisch serialisiert: JSON ohne Leerraum, Schlüssel jedes Objekts alphabetisch (Unicode-Codepunkte) sortiert, Zeichenketten nach `JSON.stringify`.
@@ -79,5 +99,5 @@ Der Schlüssel wird lokal erzeugt. Die Signatur belegt Gleichheit des Schlüssel
 
 - Unabhängiger Zeitstempel nach RFC 3161
 - Mehrere Dateien bzw. Ordner per Manifest (Hog 4)
-- Saubere Definition des „Freeze“ je Pult
+- Inhalts-Fingerabdruck für grandMA3, grandMA2, Hog 4, Avolites Titan (nach Doppelspeicher-Tests)
 - Rechtefeld im Showfile selbst (Stufe 1) und native Signatur im Pult (Stufe 2), nur mit den Herstellern
